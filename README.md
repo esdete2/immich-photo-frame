@@ -3,6 +3,8 @@
 A native Android slideshow app that connects directly to your Immich server.
 No intermediary Docker container, no WebView, no second API key.
 
+Sideloaded builds check [this fork’s releases](https://github.com/esdete2/immich-photo-frame/releases) for updates. Enable automatic update checks in the app settings or check manually. Android accepts updates signed with the same key as the installed APK.
+
 ## Why?
 
 [ImmichFrame_Android](https://github.com/immichFrame/ImmichFrame_Android) uses
@@ -19,6 +21,8 @@ lets you pick which album(s) to display, and remembers your choice.
 > The source for this diagram is in [`docs/architecture-comparison.excalidraw`](docs/architecture-comparison.excalidraw) — open it at [excalidraw.com](https://excalidraw.com) to edit.
 
 ## Features
+
+If the slideshow cannot reach the photo server and has no cached photos to show, it displays a connection message and a retry action. Set up Wi-Fi appears beneath that message when Android has no validated internet connection. Joining a network retries the slideshow, including for servers on the local network. Wi-Fi and Android settings are always accessible from the app settings.
 
 - Direct Immich API access (no middleman server)
 - Native Jetpack Compose UI (no WebView)

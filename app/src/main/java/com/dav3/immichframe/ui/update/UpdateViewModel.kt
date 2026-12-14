@@ -29,7 +29,7 @@ constructor(
         viewModelScope.launch {
             val settings = settingsRepo.slideshowSettings.first()
             if (!settings.autoUpdate) return@launch
-            updateManager.checkForUpdate()
+            updateManager.checkForUpdate(automatic = true)
         }
     }
 

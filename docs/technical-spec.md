@@ -149,7 +149,7 @@ UI (Compose) → ViewModel → Repository → Retrofit → Immich API
 
 ## Package Naming
 
-Application ID: `com.dav3.immichframe`
+Application ID: `io.github.esdete2.immichframe`
 
 ## Image Caching Strategy
 

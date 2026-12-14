@@ -2,6 +2,8 @@
 
 ## User Flows
 
+If the slideshow cannot reach the photo server and has no cached photos to show, it displays a connection message and a retry action. Set up Wi-Fi appears beneath that message when Android has no validated internet connection. Joining a network retries the slideshow, including for servers on the local network. Wi-Fi and Android settings are always accessible from the app settings.
+
 ### F1: First-Run Setup
 
 1. App launches with no stored credentials.
@@ -376,11 +378,13 @@ Requires biometric / device-credential authentication to open.
 7. A counter shows "X of Y shown" in the top bar.
 8. Back arrow returns to the slideshow.
 
+Automatic update checks wait for Android to validate internet access. A temporary connection failure during the release lookup triggers one retry. Manual checks report failures in Settings.
+
 ## Error Handling
 
 | Scenario | Behavior |
 |---|---|
-| Server unreachable | If cache has content: keep showing cached media (offline mode). If cold start: show error + retry on album selection screen. |
+| Server unreachable | If cache has content: keep showing cached media (offline mode). On a slideshow cold start, show the connection message and retry. Offer Wi-Fi setup when internet access is unavailable. |
 | API key invalid (401) | Show "API key rejected", return to setup |
 | Selected album deleted on server (404) | Purge that album's cache. If all selected albums gone: clear selection, navigate to album selection. |
 | Server reachable but zero albums | Show "No albums available" message with retry button |

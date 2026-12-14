@@ -8,7 +8,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.displayCutoutPadding
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.NavigateBefore
@@ -48,6 +51,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -61,9 +65,38 @@ import com.dav3.immichframe.domain.model.FillMode
 import com.dav3.immichframe.domain.model.SlideshowSettings
 import com.dav3.immichframe.domain.model.TemperatureUnit
 import com.dav3.immichframe.domain.model.WeatherData
+import com.dav3.immichframe.ui.FrameNetwork
+import com.dav3.immichframe.ui.WifiSetupButton
 import com.dav3.immichframe.ui.onboarding.TourState
 import com.dav3.immichframe.ui.onboarding.tourTarget
 import com.dav3.immichframe.ui.theme.ImmichFrameTheme
+
+@Composable
+internal fun SlideshowErrorMessage(error: SlideshowError, network: FrameNetwork, onRetry: () -> Unit) {
+    val message = when (error) {
+        SlideshowError.CONNECTION -> when (network) {
+            FrameNetwork.ONLINE -> R.string.slideshow_server_unreachable
+            FrameNetwork.LOCAL -> R.string.slideshow_no_internet
+            FrameNetwork.OFFLINE -> R.string.slideshow_connect_wifi
+        }
+        SlideshowError.ACCESS_DENIED -> R.string.slideshow_access_denied
+        SlideshowError.LOAD_FAILED -> R.string.slideshow_load_failed
+        SlideshowError.NO_ALBUMS -> R.string.slideshow_no_albums
+        SlideshowError.NO_PHOTOS -> R.string.slideshow_no_photos
+        SlideshowError.NO_CACHED_PHOTOS -> R.string.slideshow_no_cached_photos
+    }
+    Column(
+        modifier = Modifier.widthIn(max = 520.dp).padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(stringResource(message), color = Color.White, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        if (error == SlideshowError.CONNECTION && network != FrameNetwork.ONLINE) WifiSetupButton()
+        if (error == SlideshowError.CONNECTION || error == SlideshowError.LOAD_FAILED) {
+            TextButton(onClick = onRetry) { Text(stringResource(R.string.retry), color = Color.White) }
+        }
+    }
+}
 
 /**
  * Pure rendering layer for the slideshow. Takes plain state + lambdas — no
@@ -105,6 +138,8 @@ fun SlideshowContent(
     updateMessage: String = "",
     onInstallUpdate: () -> Unit = {},
     onDismissUpdate: () -> Unit = {},
+    network: FrameNetwork = FrameNetwork.ONLINE,
+    onRetry: () -> Unit = {},
     launcherMode: Boolean = false,
     onOpenOtherLauncher: () -> Unit = {},
 ) {
@@ -126,7 +161,7 @@ fun SlideshowContent(
 
                 state.isLoading -> CircularProgressIndicator()
 
-                state.error != null -> Text(state.error!!, color = Color.White)
+                state.error != null -> SlideshowErrorMessage(state.error, network, onRetry)
 
                 state.assets.isNotEmpty() -> {
                     val asset = state.assets[state.currentIndex]

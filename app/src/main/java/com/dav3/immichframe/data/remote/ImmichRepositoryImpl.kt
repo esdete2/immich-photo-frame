@@ -446,6 +446,6 @@ constructor(
          * server's mobile-redirect endpoint forwards back to this URI after
          * the user authenticates with their IdP.
          */
-        const val OAUTH_REDIRECT_URI = "com.dav3.immichframe://oauth-callback"
+        val OAUTH_REDIRECT_URI = "${BuildConfig.APPLICATION_ID}://oauth-callback"
     }
 }

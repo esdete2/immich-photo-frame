@@ -1,9 +1,9 @@
 package com.dav3.immichframe.ui.onboarding
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,7 +42,8 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -82,6 +84,7 @@ fun TourHost(
     onStepCompleted: (String) -> Unit,
     onSkipped: () -> Unit,
     tourState: TourState = rememberTourState(),
+    enabled: Boolean = true,
     onScrollToTarget: (suspend (targetKey: String) -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
@@ -106,7 +109,7 @@ fun TourHost(
             step.targetKey == null || step.targetKey in presentKeySnapshot
         }
     }
-    val hasTour = readySteps.isNotEmpty()
+    val hasTour = enabled && readySteps.isNotEmpty()
     var currentIndex by remember(readySteps) { mutableIntStateOf(0) }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -172,19 +175,21 @@ private fun CoachmarkOverlay(
     val radiusPx = with(density) { SPOTLIGHT_RADIUS_DP.dp.toPx() }
     val gapPx = with(density) { TOOLTIP_GAP_DP.dp.toPx() }
 
-    // Target bounds — may be null for centered (no-target) steps
-    val targetRect = tourState.activeRect
-    val isTargeted = targetRect != null && step.targetKey != null
-
-    val config = LocalConfiguration.current
-    val screenHeightPx = with(density) { config.screenHeightDp.dp.toPx() }
-
-    Box(
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Transparent),
+            .onGloballyPositioned { origin = it.positionInRoot() },
         contentAlignment = Alignment.Center,
     ) {
+        val screenHeightPx = constraints.maxHeight.toFloat()
+        val viewport = Rect(0f, 0f, constraints.maxWidth.toFloat(), screenHeightPx)
+        val targetRect = step.targetKey?.let { tourState.targetRects[it] }
+            ?.translate(-origin)
+            ?.intersect(viewport)
+            ?.takeUnless { it.isEmpty }
+        val availableAbove = (targetRect?.top ?: 0f) - paddingPx - gapPx
+        val availableBelow = screenHeightPx - (targetRect?.bottom ?: screenHeightPx) - paddingPx - gapPx
         // ── Scrim + spotlight cutout ──────────────────────────────────────
         // Offscreen compositing is required so BlendMode.Clear actually
         // punches a transparent hole — otherwise the cleared pixels resolve
@@ -192,7 +197,7 @@ private fun CoachmarkOverlay(
         // renders as a solid black box instead of a see-through window.
         Canvas(modifier = Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
             val scrimColor = Color.Black.copy(alpha = SCRIM_ALPHA)
-            if (isTargeted && targetRect != null) {
+            if (targetRect != null) {
                 val padded = Rect(
                     left = targetRect.left - paddingPx,
                     top = targetRect.top - paddingPx,
@@ -225,7 +230,7 @@ private fun CoachmarkOverlay(
         }
 
         // ── Tooltip card ──────────────────────────────────────────────────
-        if (!isTargeted || targetRect == null) {
+        if (targetRect == null || maxOf(availableAbove, availableBelow) <= 0f) {
             // Centered step — tooltip in the middle of the screen
             TooltipCard(
                 step = step,
@@ -239,8 +244,6 @@ private fun CoachmarkOverlay(
             )
         } else {
             // Targeted step — place tooltip above or below the spotlight
-            val availableBelow = screenHeightPx - targetRect.bottom - paddingPx - gapPx
-            val availableAbove = targetRect.top - paddingPx - gapPx
             val placeBelow = availableBelow >= availableAbove
 
             if (placeBelow) {

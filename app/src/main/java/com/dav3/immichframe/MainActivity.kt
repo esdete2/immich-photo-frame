@@ -7,6 +7,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,9 +18,12 @@ import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.navigation.compose.rememberNavController
 import com.dav3.immichframe.domain.system.isDefaultLauncher
 import com.dav3.immichframe.domain.system.openLauncherSettings
+import com.dav3.immichframe.ui.FrameNetwork
 import com.dav3.immichframe.ui.nav.ImmichNavHost
+import com.dav3.immichframe.ui.rememberFrameNetwork
 import com.dav3.immichframe.ui.settings.SettingsViewModel
 import com.dav3.immichframe.ui.theme.ImmichFrameTheme
 import com.dav3.immichframe.ui.update.UpdateViewModel
@@ -54,11 +58,12 @@ class MainActivity : FragmentActivity() {
                     onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
                 }
 
-                ImmichNavHost()
+                val navController = rememberNavController()
+                val network = rememberFrameNetwork()
+                ImmichNavHost(navController, network)
 
-                // Update check on startup (non-blocking, background download)
-                androidx.compose.runtime.LaunchedEffect(Unit) {
-                    updateVm.checkForUpdate()
+                LaunchedEffect(network) {
+                    if (network == FrameNetwork.ONLINE) updateVm.checkForUpdate()
                 }
 
                 // Launcher-lost dialog: another app is the default Home while

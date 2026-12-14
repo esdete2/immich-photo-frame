@@ -12,11 +12,11 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.dav3.immichframe"
+        applicationId = "io.github.esdete2.immichframe"
         minSdk = 23
         targetSdk = 37
         versionCode = (System.currentTimeMillis() / 1000).toInt()
-        versionName = "0.6.0"
+        versionName = "0.6.4"
 
         // Git SHA for self-update version comparison (config-cache safe)
         buildConfigField(

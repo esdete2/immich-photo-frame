@@ -146,7 +146,7 @@ constructor(
                 startOnBoot = prefs[Keys.START_ON_BOOT]?.toBoolean() ?: false,
                 launcherMode = prefs[Keys.LAUNCHER_MODE]?.toBoolean() ?: false,
                 bootVerified = prefs[Keys.BOOT_VERIFIED]?.toBoolean() ?: false,
-                autoUpdate = prefs[Keys.AUTO_UPDATE]?.toBoolean() ?: true,
+                autoUpdate = prefs[Keys.AUTO_UPDATE]?.toBoolean() ?: false,
                 clockSnapToGrid = prefs[Keys.CLOCK_SNAP_TO_GRID]?.toBoolean() ?: true,
                 adaptiveBackground = prefs[Keys.ADAPTIVE_BACKGROUND]?.toBoolean() ?: false,
                 showPhotoDate = prefs[Keys.SHOW_PHOTO_DATE]?.toBoolean() ?: false,

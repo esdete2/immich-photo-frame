@@ -5,6 +5,10 @@ look better against dark background). Light theme available as a setting.
 
 ## Screens
 
+Tour tips use the visible portion of a highlighted control. A tip is centered while its target is outside the viewport.
+
+If the slideshow cannot reach the photo server and has no cached photos to show, it displays a connection message and a retry action. Set up Wi-Fi appears beneath that message when Android has no validated internet connection. Joining a network retries the slideshow, including for servers on the local network. Wi-Fi and Android settings are always accessible from the app settings.
+
 ### 1. Setup Screen
 
 Shown on first launch or when credentials are missing/invalid.

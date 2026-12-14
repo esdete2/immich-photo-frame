@@ -80,6 +80,7 @@ import com.dav3.immichframe.domain.model.ClockPosition
 import com.dav3.immichframe.domain.model.FillMode
 import com.dav3.immichframe.domain.model.SlideshowSettings
 import com.dav3.immichframe.domain.system.openOtherLauncher
+import com.dav3.immichframe.ui.FrameNetwork
 import com.dav3.immichframe.ui.onboarding.TourHost
 import com.dav3.immichframe.ui.onboarding.TourScreen
 import com.dav3.immichframe.ui.onboarding.TourSteps
@@ -95,6 +96,7 @@ import java.util.Locale
 
 @Composable
 fun SlideshowScreen(
+    network: FrameNetwork,
     onSettings: () -> Unit,
     onChangeAlbums: () -> Unit,
     onMediaSelection: () -> Unit = {},
@@ -107,9 +109,10 @@ fun SlideshowScreen(
 
     val tourState = rememberTourState()
     val completedSteps by viewModel.onboardingSteps.collectAsState()
-    val tourActive = remember(completedSteps) {
-        TourSteps.forScreen(TourScreen.SLIDESHOW).any { it.id !in completedSteps }
-    }
+    val tourActive = state.assets.isNotEmpty() &&
+        remember(completedSteps) {
+            TourSteps.forScreen(TourScreen.SLIDESHOW).any { it.id !in completedSteps }
+        }
 
     val updateVm: UpdateViewModel = hiltViewModel()
     val updateState by updateVm.updateState.collectAsState()
@@ -121,6 +124,9 @@ fun SlideshowScreen(
     val authSubtitleAlbums = stringResource(R.string.biometric_auth_subtitle_albums)
 
     LaunchedEffect(Unit) { viewModel.load() }
+    LaunchedEffect(network) {
+        if (network != FrameNetwork.OFFLINE && viewModel.uiState.value.error == SlideshowError.CONNECTION) viewModel.load()
+    }
 
     // Weather: fetch on entry, then every 10 minutes
     LaunchedEffect(s.showWeather, s.weatherLatitude, s.weatherLongitude, s.weatherUnit) {
@@ -365,6 +371,7 @@ fun SlideshowScreen(
 
     TourHost(
         screen = TourScreen.SLIDESHOW,
+        enabled = state.assets.isNotEmpty(),
         completedSteps = completedSteps,
         onStepCompleted = viewModel::markStepCompleted,
         onSkipped = { },
@@ -388,7 +395,7 @@ fun SlideshowScreen(
 
                     state.isLoading -> CircularProgressIndicator()
 
-                    state.error != null -> Text(state.error!!, color = Color.White)
+                    state.error != null -> SlideshowErrorMessage(state.error!!, network, viewModel::load)
 
                     state.assets.isNotEmpty() -> {
                         val asset = state.assets[state.currentIndex]
@@ -505,7 +512,9 @@ fun SlideshowScreen(
                             .padding(vertical = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(stringResource(R.string.photos_count, state.currentIndex + 1, state.assets.size), color = Color.White)
+                        if (state.assets.isNotEmpty()) {
+                            Text(stringResource(R.string.photos_count, state.currentIndex + 1, state.assets.size), color = Color.White)
+                        }
                         // Media selection — biometric-gated grid to pick which
                         // photos are shown in the slideshow
                         val biometric = com.dav3.immichframe.ui.components.rememberBiometricLauncher()

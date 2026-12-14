@@ -128,7 +128,7 @@ key-creation calls use `Bearer` tokens passed per-call via the
 
 The OAuth flow uses PKCE: the app generates a `code_verifier` + `code_challenge`
 + `state` locally (`PkceHelper.kt`), opens the authorization URL in a Custom
-Tab, and receives the callback via the `com.dav3.immichframe://oauth-callback`
+Tab, and receives the callback via the `io.github.esdete2.immichframe://oauth-callback`
 deep link.
 
 ## API Key Management Tools
@@ -386,7 +386,7 @@ depends on build type:
 
 **Release builds** (primary auto-update target):
 ```
-GET https://api.github.com/repos/dave-palt/immich-photo-frame/releases/latest
+GET https://api.github.com/repos/esdete2/immich-photo-frame/releases/latest
 ```
 Returns the latest non-prerelease (tag format `vX.Y.Z`). The app compares
 the tag against `BuildConfig.VERSION_NAME` using semantic version comparison.
@@ -394,7 +394,7 @@ If newer, the APK asset is downloaded and the system installer invoked.
 
 **Debug builds** (dev channel):
 ```
-GET https://api.github.com/repos/dave-palt/immich-photo-frame/releases?per_page=30
+GET https://api.github.com/repos/esdete2/immich-photo-frame/releases?per_page=30
 ```
 Lists recent releases (including prereleases). The newest `dev-{sha}` tag is
 selected and its SHA compared against `BuildConfig.GIT_SHA`. If different,
