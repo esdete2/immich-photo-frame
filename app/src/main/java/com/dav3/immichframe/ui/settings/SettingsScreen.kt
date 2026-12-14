@@ -168,7 +168,7 @@ fun SettingsScreen(
     val apiKeyCopiedText = stringResource(R.string.api_key_copied)
 
     val tourState = rememberTourState()
-    val completedSteps by viewModel.onboardingSteps.collectAsState()
+    val completedSteps by viewModel.onboardingSteps.collectAsState(initial = null)
     val scrollState = rememberScrollState()
 
     // Refresh permission status when the Settings screen is opened and whenever
@@ -182,7 +182,8 @@ fun SettingsScreen(
 
     TourHost(
         screen = TourScreen.SETTINGS,
-        completedSteps = completedSteps,
+        enabled = completedSteps != null,
+        completedSteps = completedSteps.orEmpty(),
         onStepCompleted = viewModel::markStepCompleted,
         onSkipped = { },
         tourState = tourState,

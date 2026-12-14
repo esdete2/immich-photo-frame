@@ -260,7 +260,8 @@
     <string name="wifi_settings_unavailable">Die WLAN-Einstellungen sind auf diesem Gerät nicht verfügbar.</string>
     <string name="open_android_settings">Android-Einstellungen</string>
     <string name="system_settings_unavailable">Die Android-Einstellungen sind auf diesem Gerät nicht verfügbar.</string>
-    <string name="slideshow_server_unreachable">Der Rahmen ist mit dem WLAN verbunden, kann den Fotoserver aber gerade nicht erreichen. Bitte versuche es gleich noch einmal.</string>
+    <string name="slideshow_server_unreachable">Der Rahmen kann den Fotoserver gerade nicht erreichen. Bitte versuche es gleich noch einmal.</string>
+    <string name="slideshow_no_internet">Der Rahmen hat keine Internetverbindung. Bitte prüfe die WLAN-Verbindung.</string>
     <string name="slideshow_connect_wifi">Verbinde den Rahmen mit dem WLAN, um deine Fotos zu sehen.</string>
     <string name="slideshow_access_denied">Der Rahmen hat keinen Zugriff auf diese Fotos. Bitte prüfe den Immich-Zugang in den App-Einstellungen.</string>
     <string name="slideshow_load_failed">Die Fotos konnten nicht geladen werden. Bitte versuche es noch einmal.</string>

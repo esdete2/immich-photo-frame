@@ -22,7 +22,7 @@ lets you pick which album(s) to display, and remembers your choice.
 
 ## Features
 
-When Wi-Fi is disconnected, a large Set up Wi-Fi button appears at the top of the frame, including during offline playback. It opens the Android Wi-Fi panel and disappears when Wi-Fi connects. If the slideshow cannot reach the photo server and has no cached photos to show, a connection message appears with Set up Wi-Fi directly below it and a Retry action. Joining Wi-Fi retries the slideshow automatically. The top of the app settings also provides permanent buttons for Wi-Fi and the Android system settings.
+If the slideshow cannot reach the photo server and has no cached photos to show, it displays a connection message and a retry action. Set up Wi-Fi appears beneath that message when Android has no validated internet connection. Joining a network retries the slideshow, including for servers on the local network. Wi-Fi and Android settings are always accessible from the app settings.
 
 - Direct Immich API access (no middleman server)
 - Native Jetpack Compose UI (no WebView)

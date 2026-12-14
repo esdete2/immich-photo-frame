@@ -7,12 +7,16 @@ import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.dav3.immichframe.BuildConfig
 import com.dav3.immichframe.data.remote.GitHubApi
+import com.dav3.immichframe.data.remote.GitHubRelease
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -21,6 +25,10 @@ import okhttp3.Request
 import retrofit2.Retrofit
 import timber.log.Timber
 import java.io.File
+import java.io.IOException
+import java.io.InterruptedIOException
+import java.net.SocketException
+import java.net.UnknownHostException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -53,6 +61,7 @@ constructor(
             .build()
             .create(GitHubApi::class.java)
 
+    private val checkLock = Mutex()
     private val _state = MutableStateFlow(UpdateState())
     val state: StateFlow<UpdateState> = _state.asStateFlow()
 
@@ -95,7 +104,7 @@ constructor(
     /**
      * Check GitHub for a newer release. Downloads APK silently if found.
      */
-    suspend fun checkForUpdate(): Boolean = withContext(Dispatchers.IO) {
+    suspend fun checkForUpdate(automatic: Boolean = false): Boolean = withContext(Dispatchers.IO) {
         Timber.d("checkForUpdate: starting (debug=${BuildConfig.DEBUG}, versionName=${BuildConfig.VERSION_NAME}, gitSha=${BuildConfig.GIT_SHA.take(8)})")
 
         if (isInstalledFromPlayStore()) {
@@ -103,27 +112,20 @@ constructor(
             return@withContext false
         }
 
+        if (!checkLock.tryLock()) return@withContext false
         _state.value = UpdateState(checking = true)
 
         try {
-            // Debug builds use the dev channel (pre-releases); release builds use /releases/latest
-            val release = if (BuildConfig.DEBUG) {
-                Timber.d("checkForUpdate: DEBUG build — listing releases for dev-* tag")
-                api.listReleases()
-                    .filter { it.tagName.startsWith("dev-") }
-                    .sortedByDescending { it.createdAt }
-                    .firstOrNull()
-                    .also { Timber.d("checkForUpdate: latest dev release = ${it?.tagName ?: "none"} (createdAt=${it?.createdAt ?: "n/a"})") }
-                    ?: run {
-                        Timber.d("checkForUpdate: no dev-* release found")
-                        _state.value = UpdateState(available = false)
-                        return@withContext false
-                    }
-            } else {
-                Timber.d("checkForUpdate: RELEASE build — fetching /releases/latest")
-                api.getLatestRelease().also {
-                    Timber.d("checkForUpdate: latest release = ${it.tagName}")
-                }
+            val release = try {
+                fetchRelease()
+            } catch (e: IOException) {
+                if (!automatic || !e.isTemporaryNetworkError()) throw e
+                delay(5000)
+                fetchRelease()
+            }
+            if (release == null) {
+                _state.value = UpdateState()
+                return@withContext false
             }
 
             val latestSha = extractSha(release.tagName)
@@ -178,10 +180,19 @@ constructor(
                 downloadedApkPath = apkFile,
             )
             true
+        } catch (e: CancellationException) {
+            _state.value = UpdateState()
+            throw e
         } catch (e: Exception) {
             Timber.e(e, "checkForUpdate: failed")
-            _state.value = UpdateState(available = false, error = e.message ?: "Update check failed")
+            _state.value = if (automatic && e.isTemporaryNetworkError()) {
+                UpdateState()
+            } else {
+                UpdateState(error = e.message ?: "Update check failed")
+            }
             false
+        } finally {
+            checkLock.unlock()
         }
     }
 
@@ -218,6 +229,14 @@ constructor(
         }
         context.startActivity(intent)
     }
+
+    private suspend fun fetchRelease(): GitHubRelease? = if (BuildConfig.DEBUG) {
+        api.listReleases().filter { it.tagName.startsWith("dev-") }.maxByOrNull { it.createdAt }
+    } else {
+        api.getLatestRelease()
+    }
+
+    private fun Throwable.isTemporaryNetworkError() = this is UnknownHostException || this is SocketException || this is InterruptedIOException
 
     private fun extractSha(tagName: String): String? {
         // Tag format: dev-<full-sha>

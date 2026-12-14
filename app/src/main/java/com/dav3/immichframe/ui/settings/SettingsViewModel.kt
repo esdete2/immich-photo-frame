@@ -72,9 +72,7 @@ constructor(
             SettingsUiState(slideshow, url, key, perms, checking)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsUiState())
 
-    val onboardingSteps: StateFlow<Set<String>> =
-        settingsRepo.onboardingCompletedSteps
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+    val onboardingSteps = settingsRepo.onboardingCompletedSteps
 
     fun markStepCompleted(stepId: String) {
         viewModelScope.launch { settingsRepo.markOnboardingStepCompleted(stepId) }

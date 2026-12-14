@@ -291,7 +291,8 @@
     <string name="wifi_settings_unavailable">Wi-Fi settings are unavailable on this device.</string>
     <string name="open_android_settings">Android settings</string>
     <string name="system_settings_unavailable">Android settings are unavailable on this device.</string>
-    <string name="slideshow_server_unreachable">The frame is connected to Wi-Fi, but it can’t reach the photo server. Please try again in a moment.</string>
+    <string name="slideshow_server_unreachable">The frame can’t reach the photo server. Please try again in a moment.</string>
+    <string name="slideshow_no_internet">There is no internet connection. Please check the Wi-Fi connection.</string>
     <string name="slideshow_connect_wifi">Connect the frame to Wi-Fi to see your photos.</string>
     <string name="slideshow_access_denied">The frame does not have access to these photos. Please check the Immich account in the app settings.</string>
     <string name="slideshow_load_failed">The photos could not be loaded. Please try again.</string>

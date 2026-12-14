@@ -13,6 +13,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.dav3.immichframe.domain.repository.SettingsRepository
+import com.dav3.immichframe.ui.FrameNetwork
 import com.dav3.immichframe.ui.albums.AlbumSelectionScreen
 import com.dav3.immichframe.ui.media.MediaSelectionScreen
 import com.dav3.immichframe.ui.settings.SettingsScreen
@@ -56,7 +57,7 @@ constructor(
 private const val NAV_ANIM = 300
 
 @Composable
-fun ImmichNavHost(navController: NavHostController, wifiConnected: Boolean) {
+fun ImmichNavHost(navController: NavHostController, network: FrameNetwork) {
     val navViewModel: NavViewModel = hiltViewModel()
     val startRoute by navViewModel.startRoute.collectAsState()
 
@@ -93,7 +94,7 @@ fun ImmichNavHost(navController: NavHostController, wifiConnected: Boolean) {
         }
         composable(Routes.SLIDESHOW) {
             SlideshowScreen(
-                wifiConnected = wifiConnected,
+                network = network,
                 onSettings = { navController.navigate(Routes.SETTINGS) },
                 onChangeAlbums = {
                     navController.navigate(Routes.ALBUMS) {

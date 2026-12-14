@@ -29,24 +29,34 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.dav3.immichframe.R
 
+enum class FrameNetwork {
+    OFFLINE,
+    LOCAL,
+    ONLINE,
+}
+
 @Composable
-internal fun rememberWifiConnected(): Boolean {
+internal fun rememberFrameNetwork(): FrameNetwork {
     val context = LocalContext.current
     val manager = remember(context) { context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager }
-    var connected by remember(manager) { mutableStateOf(manager.hasWifi()) }
+    var state by remember(manager) { mutableStateOf(manager.frameNetwork()) }
 
     DisposableEffect(manager) {
         val main = ContextCompat.getMainExecutor(context)
         var observing = true
         fun refresh() {
-            main.execute { if (observing) connected = manager.hasWifi() }
+            main.execute { if (observing) state = manager.frameNetwork() }
         }
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) = refresh()
             override fun onLost(network: Network) = refresh()
+            override fun onCapabilitiesChanged(network: Network, networkCapabilities: NetworkCapabilities) = refresh()
         }
-        val request = NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build()
-        manager.registerNetworkCallback(request, callback)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            manager.registerDefaultNetworkCallback(callback)
+        } else {
+            manager.registerNetworkCallback(NetworkRequest.Builder().build(), callback)
+        }
         refresh()
         onDispose {
             observing = false
@@ -54,7 +64,7 @@ internal fun rememberWifiConnected(): Boolean {
         }
     }
 
-    return connected
+    return state
 }
 
 @Composable
@@ -65,12 +75,9 @@ internal fun WifiSetupButton(modifier: Modifier = Modifier) {
     }
 }
 
-// A frame can reach a local photo server on a Wi-Fi network without internet validation.
-@Suppress("DEPRECATION")
-private fun ConnectivityManager.hasWifi() = allNetworks.any { network ->
-    val capabilities = getNetworkCapabilities(network)
-    capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true &&
-        capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+private fun ConnectivityManager.frameNetwork(): FrameNetwork {
+    val capabilities = getNetworkCapabilities(activeNetwork) ?: return FrameNetwork.OFFLINE
+    return if (capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) FrameNetwork.ONLINE else FrameNetwork.LOCAL
 }
 
 @Composable

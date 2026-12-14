@@ -2,7 +2,7 @@
 
 ## User Flows
 
-When Wi-Fi is disconnected, a large Set up Wi-Fi button appears at the top of the frame, including during offline playback. It opens the Android Wi-Fi panel and disappears when Wi-Fi connects. If the slideshow cannot reach the photo server and has no cached photos to show, a connection message appears with Set up Wi-Fi directly below it and a Retry action. Joining Wi-Fi retries the slideshow automatically. The top of the app settings also provides permanent buttons for Wi-Fi and the Android system settings.
+If the slideshow cannot reach the photo server and has no cached photos to show, it displays a connection message and a retry action. Set up Wi-Fi appears beneath that message when Android has no validated internet connection. Joining a network retries the slideshow, including for servers on the local network. Wi-Fi and Android settings are always accessible from the app settings.
 
 ### F1: First-Run Setup
 
@@ -378,11 +378,13 @@ Requires biometric / device-credential authentication to open.
 7. A counter shows "X of Y shown" in the top bar.
 8. Back arrow returns to the slideshow.
 
+Automatic update checks wait for Android to validate internet access. A temporary connection failure during the release lookup triggers one retry. Manual checks report failures in Settings.
+
 ## Error Handling
 
 | Scenario | Behavior |
 |---|---|
-| Server unreachable | If cache has content: keep showing cached media (offline mode). On a slideshow cold start, show the connection message, Wi-Fi setup and retry. |
+| Server unreachable | If cache has content: keep showing cached media (offline mode). On a slideshow cold start, show the connection message and retry. Offer Wi-Fi setup when internet access is unavailable. |
 | API key invalid (401) | Show "API key rejected", return to setup |
 | Selected album deleted on server (404) | Purge that album's cache. If all selected albums gone: clear selection, navigate to album selection. |
 | Server reachable but zero albums | Show "No albums available" message with retry button |

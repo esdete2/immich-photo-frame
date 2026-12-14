@@ -80,7 +80,7 @@ import com.dav3.immichframe.domain.model.ClockPosition
 import com.dav3.immichframe.domain.model.FillMode
 import com.dav3.immichframe.domain.model.SlideshowSettings
 import com.dav3.immichframe.domain.system.openOtherLauncher
-import com.dav3.immichframe.ui.WifiSetupButton
+import com.dav3.immichframe.ui.FrameNetwork
 import com.dav3.immichframe.ui.onboarding.TourHost
 import com.dav3.immichframe.ui.onboarding.TourScreen
 import com.dav3.immichframe.ui.onboarding.TourSteps
@@ -96,7 +96,7 @@ import java.util.Locale
 
 @Composable
 fun SlideshowScreen(
-    wifiConnected: Boolean,
+    network: FrameNetwork,
     onSettings: () -> Unit,
     onChangeAlbums: () -> Unit,
     onMediaSelection: () -> Unit = {},
@@ -124,8 +124,8 @@ fun SlideshowScreen(
     val authSubtitleAlbums = stringResource(R.string.biometric_auth_subtitle_albums)
 
     LaunchedEffect(Unit) { viewModel.load() }
-    LaunchedEffect(wifiConnected) {
-        if (wifiConnected && viewModel.uiState.value.error == SlideshowError.CONNECTION) viewModel.load()
+    LaunchedEffect(network) {
+        if (network != FrameNetwork.OFFLINE && viewModel.uiState.value.error == SlideshowError.CONNECTION) viewModel.load()
     }
 
     // Weather: fetch on entry, then every 10 minutes
@@ -395,7 +395,7 @@ fun SlideshowScreen(
 
                     state.isLoading -> CircularProgressIndicator()
 
-                    state.error != null -> SlideshowErrorMessage(state.error!!, wifiConnected, viewModel::load)
+                    state.error != null -> SlideshowErrorMessage(state.error!!, network, viewModel::load)
 
                     state.assets.isNotEmpty() -> {
                         val asset = state.assets[state.currentIndex]
@@ -711,10 +711,6 @@ fun SlideshowScreen(
                             }
                         },
                     )
-                }
-
-                if (!wifiConnected && (state.error != SlideshowError.CONNECTION || nightActive)) {
-                    WifiSetupButton(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp))
                 }
 
                 // Video paused indicator (small, centered) — tap to resume
