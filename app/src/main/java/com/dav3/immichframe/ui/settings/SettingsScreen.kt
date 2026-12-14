@@ -94,9 +94,9 @@ import com.dav3.immichframe.domain.system.openBootPermissionSettings
 import com.dav3.immichframe.domain.system.openLauncherSettings
 import com.dav3.immichframe.domain.system.openOverlayPermissionSettings
 import com.dav3.immichframe.logging.LogShareHelper
+import com.dav3.immichframe.ui.DeviceSettingsButtons
 import com.dav3.immichframe.ui.onboarding.TourHost
 import com.dav3.immichframe.ui.onboarding.TourScreen
-import com.dav3.immichframe.ui.onboarding.TourSteps
 import com.dav3.immichframe.ui.onboarding.rememberTourState
 import com.dav3.immichframe.ui.onboarding.tourTarget
 import kotlinx.coroutines.launch
@@ -187,18 +187,10 @@ fun SettingsScreen(
         onSkipped = { },
         tourState = tourState,
         onScrollToTarget = { targetKey ->
-            // Scroll the target section header into view
-            val step = TourSteps.SETTINGS.find { it.targetKey == targetKey }
-            if (step != null) {
-                // Approximate scroll positions for each section.
-                // These are best-effort; the overlay will still work if slightly off.
-                val targetY = when (step.id) {
-                    "settings_system" -> 1200
-                    "settings_cache" -> 2400
-                    "settings_connection" -> 3200
-                    else -> 0
-                }
-                scrollState.animateScrollTo(targetY)
+            val rect = tourState.targetRects[targetKey]
+            if (rect != null && scrollState.viewportSize > 0) {
+                val destination = scrollState.value + rect.center.y - scrollState.viewportSize / 2f
+                scrollState.animateScrollTo(destination.roundToInt().coerceIn(0, scrollState.maxValue))
             }
         },
     ) {
@@ -235,6 +227,7 @@ fun SettingsScreen(
                     .verticalScroll(scrollState),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                DeviceSettingsButtons()
                 // ============================= PLAYBACK =============================
                 SectionHeader(stringResource(R.string.section_playback))
 

@@ -59,7 +59,7 @@ fun SetupScreen(
     LaunchedEffect(Unit) {
         val intent = (context as? android.app.Activity)?.intent
         val data = intent?.data
-        if (data != null && data.scheme == "com.dav3.immichframe" && data.host == "oauth-callback") {
+        if (data != null && data.scheme == context.packageName && data.host == "oauth-callback") {
             viewModel.handleOAuthCallback(data.toString())
             // Clear the intent so it doesn't re-trigger on config change
             (context as? android.app.Activity)?.intent = Intent()

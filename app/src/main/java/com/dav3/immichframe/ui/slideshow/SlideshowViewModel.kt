@@ -18,15 +18,28 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 import timber.log.Timber
 import java.io.File
+import java.io.InterruptedIOException
+import java.net.SocketException
+import java.net.UnknownHostException
 import javax.inject.Inject
+
+enum class SlideshowError {
+    CONNECTION,
+    ACCESS_DENIED,
+    LOAD_FAILED,
+    NO_ALBUMS,
+    NO_PHOTOS,
+    NO_CACHED_PHOTOS,
+}
 
 data class SlideshowUiState(
     val assets: List<Asset> = emptyList(),
     val currentIndex: Int = 0,
     val isLoading: Boolean = false,
-    val error: String? = null,
+    val error: SlideshowError? = null,
     /**
      * Set when the selected album(s) no longer exist on the server. The UI
      * should navigate back to album selection so the user can pick again.
@@ -93,7 +106,7 @@ constructor(
             val s = settingsRepo.slideshowSettings.first()
             val albumIds = settingsRepo.selectedAlbumIds.first()
             if (albumIds.isEmpty()) {
-                _uiState.value = _uiState.value.copy(isLoading = false, error = "No albums selected")
+                _uiState.value = _uiState.value.copy(isLoading = false, error = SlideshowError.NO_ALBUMS)
                 return@launch
             }
 
@@ -131,7 +144,7 @@ constructor(
                 _uiState.value = if (ordered.isNotEmpty()) {
                     SlideshowUiState(assets = ordered, currentIndex = 0, isLoading = false)
                 } else {
-                    SlideshowUiState(isLoading = false, error = "No images found in cache")
+                    SlideshowUiState(isLoading = false, error = SlideshowError.NO_CACHED_PHOTOS)
                 }
 
                 // Kick off background sync via WorkManager (worker handles download + reconcile)
@@ -141,7 +154,7 @@ constructor(
             } else {
                 // Cold start: no cache yet — fetch metadata from network for immediate display
                 val allAssets = mutableListOf<Asset>()
-                val errors = mutableListOf<String>()
+                val errors = mutableSetOf<SlideshowError>()
                 var albumGone = false
                 for (id in albumIds) {
                     immichRepo.getAlbumAssets(id).fold(
@@ -149,8 +162,9 @@ constructor(
                         onFailure = {
                             // Immich returns 404 for a deleted album. Treat that
                             // as permanent — we'll bounce back to album selection.
-                            if (isAlbumGone(it)) albumGone = true
-                            errors.add("${id.take(8)}: ${it.message ?: "unknown"}")
+                            if (it is HttpException && it.code() == 404) albumGone = true
+                            Timber.w(it, "Could not load slideshow album")
+                            errors.add(classifyAlbumLoadError(it))
                         },
                     )
                 }
@@ -172,10 +186,10 @@ constructor(
                         SlideshowUiState(assets = ordered, currentIndex = 0, isLoading = false)
                     }
                     errors.isNotEmpty() -> {
-                        SlideshowUiState(isLoading = false, error = "Asset load failed:\n${errors.joinToString("\n")}")
+                        SlideshowUiState(error = errors.singleOrNull() ?: SlideshowError.LOAD_FAILED)
                     }
                     else -> {
-                        SlideshowUiState(isLoading = false, error = "No images found")
+                        SlideshowUiState(isLoading = false, error = SlideshowError.NO_PHOTOS)
                     }
                 }
 
@@ -275,15 +289,14 @@ constructor(
     }
 }
 
-/**
- * Returns true if the exception indicates the album no longer exists on the
- * server (HTTP 404), as opposed to a transient network/server error.
- */
-private fun isAlbumGone(throwable: Throwable): Boolean {
-    val msg = throwable.message.orEmpty()
-    // Retrofit/OkHttp surfaces HTTP status in the message for HttpException;
-    // for an IOException (server unreachable) the message won't contain a code.
-    return msg.contains("404") || msg.contains("Not Found", ignoreCase = true)
+private fun classifyAlbumLoadError(error: Throwable): SlideshowError = when (error) {
+    is UnknownHostException, is SocketException, is InterruptedIOException -> SlideshowError.CONNECTION
+    is HttpException -> when (error.code()) {
+        401, 403 -> SlideshowError.ACCESS_DENIED
+        502, 503, 504 -> SlideshowError.CONNECTION
+        else -> SlideshowError.LOAD_FAILED
+    }
+    else -> SlideshowError.LOAD_FAILED
 }
 
 fun com.dav3.immichframe.domain.model.CachedAsset.toAsset(): Asset = Asset(

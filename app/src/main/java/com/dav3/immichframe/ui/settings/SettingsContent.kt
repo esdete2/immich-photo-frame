@@ -47,6 +47,7 @@ import com.dav3.immichframe.domain.model.PermissionStatus
 import com.dav3.immichframe.domain.model.PhotoAnimation
 import com.dav3.immichframe.domain.model.RequiredPermission
 import com.dav3.immichframe.domain.model.SlideshowSettings
+import com.dav3.immichframe.ui.DeviceSettingsButtons
 import com.dav3.immichframe.ui.theme.ImmichFrameTheme
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -107,6 +108,7 @@ fun SettingsContent(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        DeviceSettingsButtons()
         PlaybackSection(s, onUpdateInterval, onToggleShuffle, onToggleSkipVideos, onToggleMuted, videoDownloadDenied)
         HorizontalDivider()
         PhotoAnimationsSection(s, onTogglePhotoAnimations, onToggleAnimation)

@@ -2,6 +2,8 @@
 
 ## User Flows
 
+When Wi-Fi is disconnected, a large Set up Wi-Fi button appears at the top of the frame, including during offline playback. It opens the Android Wi-Fi panel and disappears when Wi-Fi connects. If the slideshow cannot reach the photo server and has no cached photos to show, a connection message appears with Set up Wi-Fi directly below it and a Retry action. Joining Wi-Fi retries the slideshow automatically. The top of the app settings also provides permanent buttons for Wi-Fi and the Android system settings.
+
 ### F1: First-Run Setup
 
 1. App launches with no stored credentials.
@@ -380,7 +382,7 @@ Requires biometric / device-credential authentication to open.
 
 | Scenario | Behavior |
 |---|---|
-| Server unreachable | If cache has content: keep showing cached media (offline mode). If cold start: show error + retry on album selection screen. |
+| Server unreachable | If cache has content: keep showing cached media (offline mode). On a slideshow cold start, show the connection message, Wi-Fi setup and retry. |
 | API key invalid (401) | Show "API key rejected", return to setup |
 | Selected album deleted on server (404) | Purge that album's cache. If all selected albums gone: clear selection, navigate to album selection. |
 | Server reachable but zero albums | Show "No albums available" message with retry button |

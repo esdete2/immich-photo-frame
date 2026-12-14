@@ -3,6 +3,10 @@ package com.dav3.immichframe
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -12,14 +16,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import com.dav3.immichframe.domain.system.isDefaultLauncher
 import com.dav3.immichframe.domain.system.openLauncherSettings
+import com.dav3.immichframe.ui.WifiSetupButton
 import com.dav3.immichframe.ui.nav.ImmichNavHost
+import com.dav3.immichframe.ui.nav.Routes
+import com.dav3.immichframe.ui.rememberWifiConnected
 import com.dav3.immichframe.ui.settings.SettingsViewModel
 import com.dav3.immichframe.ui.theme.ImmichFrameTheme
 import com.dav3.immichframe.ui.update.UpdateViewModel
@@ -54,7 +66,15 @@ class MainActivity : FragmentActivity() {
                     onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
                 }
 
-                ImmichNavHost()
+                val navController = rememberNavController()
+                val entry by navController.currentBackStackEntryAsState()
+                val wifiConnected = rememberWifiConnected()
+                Box(Modifier.fillMaxSize()) {
+                    ImmichNavHost(navController, wifiConnected)
+                    if (!wifiConnected && entry?.destination?.route != Routes.SLIDESHOW) {
+                        WifiSetupButton(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp))
+                    }
+                }
 
                 // Update check on startup (non-blocking, background download)
                 androidx.compose.runtime.LaunchedEffect(Unit) {

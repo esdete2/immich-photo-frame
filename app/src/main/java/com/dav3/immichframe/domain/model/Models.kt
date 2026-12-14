@@ -81,7 +81,7 @@ data class SlideshowSettings(
     val startOnBoot: Boolean = false,
     val launcherMode: Boolean = false,
     val bootVerified: Boolean = false,
-    val autoUpdate: Boolean = true,
+    val autoUpdate: Boolean = false,
     val clockSnapToGrid: Boolean = true,
     val adaptiveBackground: Boolean = false,
     // Metadata overlay (photo date, location, description, tags)

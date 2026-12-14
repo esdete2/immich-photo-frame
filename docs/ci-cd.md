@@ -177,7 +177,7 @@ Local debug builds are signed with the same committed `app/debug.keystore` used 
 This is safe because:
 
 - Android debug credentials are publicly documented and carry no secrecy.
-- It only ever signs the `com.dav3.immichframe.debug` application ID (the `.debug` suffix variant) — never a production release.
+- It only ever signs the `io.github.esdete2.immichframe.debug` application ID (the `.debug` suffix variant) — never a production release.
 - Release builds use a separate keystore (`SIGNING_KEYSTORE_BASE64` secret) that is never committed.
 
 Existing dev installs signed with the previous CI-only key will need a one-time uninstall before the first install of a build signed with this keystore.
