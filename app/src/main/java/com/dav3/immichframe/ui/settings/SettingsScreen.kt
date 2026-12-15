@@ -156,15 +156,9 @@ fun SettingsScreen(
     var urlDraft by remember(state.serverUrl) { mutableStateOf(state.serverUrl) }
     var keyDraft by remember(state.apiKey) { mutableStateOf(state.apiKey) }
 
-    // API key security: reveal + biometric-gated copy
-    var revealedApiKey by remember { mutableStateOf(false) }
-    var showBiometricNotSetupDialog by remember { mutableStateOf(false) }
-    val biometricLauncher = com.dav3.immichframe.ui.components.rememberBiometricLauncher()
+    var revealedApiKey by remember(state.apiKey) { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val authTitleKey = stringResource(R.string.biometric_auth_title)
-    val authSubtitleKey = stringResource(R.string.biometric_auth_subtitle_key)
-    val authSubtitleAlbums = stringResource(R.string.biometric_auth_subtitle_albums)
     val apiKeyCopiedText = stringResource(R.string.api_key_copied)
 
     val tourState = rememberTourState()
@@ -863,14 +857,7 @@ fun SettingsScreen(
                 SectionHeader(stringResource(R.string.section_albums))
 
                 Button(
-                    onClick = {
-                        biometricLauncher.launch(
-                            title = authTitleKey,
-                            subtitle = authSubtitleAlbums,
-                            onNotSetup = { showBiometricNotSetupDialog = true },
-                            onSuccess = { onChangeAlbums() },
-                        )
-                    },
+                    onClick = onChangeAlbums,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(Icons.Default.PhotoLibrary, contentDescription = null)
@@ -910,11 +897,6 @@ fun SettingsScreen(
 
                         HorizontalDivider()
 
-                        // API Key — secure row: edit empties field, reveal/copy
-                        // are biometric-gated. Key is never shown in plain text
-                        // in an editable field.
-                        // API Key — label on top, value below (full width so
-                        // the key can wrap naturally), actions in a row below.
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -940,12 +922,7 @@ fun SettingsScreen(
                                     )
                                     Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                                         IconButton(onClick = {
-                                            biometricLauncher.launch(
-                                                title = authTitleKey,
-                                                subtitle = authSubtitleKey,
-                                                onNotSetup = { showBiometricNotSetupDialog = true },
-                                                onSuccess = { revealedApiKey = !revealedApiKey },
-                                            )
+                                            revealedApiKey = !revealedApiKey
                                         }) {
                                             Icon(
                                                 if (revealedApiKey) {
@@ -959,23 +936,10 @@ fun SettingsScreen(
                                             )
                                         }
                                         IconButton(onClick = {
-                                            biometricLauncher.launch(
-                                                title = authTitleKey,
-                                                subtitle = authSubtitleKey,
-                                                onNotSetup = { showBiometricNotSetupDialog = true },
-                                                onSuccess = {
-                                                    val clipboard = context
-                                                        .getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                                    clipboard.setPrimaryClip(
-                                                        ClipData.newPlainText("API Key", state.apiKey),
-                                                    )
-                                                    scope.launch {
-                                                        snackbarHostState.showSnackbar(
-                                                            apiKeyCopiedText,
-                                                        )
-                                                    }
-                                                },
-                                            )
+                                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                            clipboard.setPrimaryClip(ClipData.newPlainText("API Key", state.apiKey))
+                                            revealedApiKey = false
+                                            scope.launch { snackbarHostState.showSnackbar(apiKeyCopiedText) }
                                         }) {
                                             Icon(
                                                 Icons.Default.ContentCopy,
@@ -1101,25 +1065,6 @@ fun SettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showResetDialog = false }) { Text(stringResource(R.string.cancel)) }
-            },
-        )
-    }
-
-    if (showBiometricNotSetupDialog) {
-        AlertDialog(
-            onDismissRequest = { showBiometricNotSetupDialog = false },
-            title = { Text(stringResource(R.string.biometric_not_setup_title)) },
-            text = { Text(stringResource(R.string.biometric_not_setup_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showBiometricNotSetupDialog = false
-                    com.dav3.immichframe.domain.system.BiometricHelper.openSecuritySettings(context)
-                }) { Text(stringResource(R.string.open_settings)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showBiometricNotSetupDialog = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
             },
         )
     }

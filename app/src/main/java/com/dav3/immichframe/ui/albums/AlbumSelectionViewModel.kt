@@ -2,6 +2,7 @@ package com.dav3.immichframe.ui.albums
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dav3.immichframe.data.sync.SyncScheduler
 import com.dav3.immichframe.domain.model.Album
 import com.dav3.immichframe.domain.repository.ImmichRepository
 import com.dav3.immichframe.domain.repository.SettingsRepository
@@ -12,12 +13,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.IOException
 import javax.inject.Inject
 
 data class AlbumSelectionUiState(
     val albums: List<Album> = emptyList(),
     val selectedIds: Set<String> = emptySet(),
     val isLoading: Boolean = false,
+    val isSaving: Boolean = false,
     val error: String? = null,
     /**
      * True when the server was reached successfully but returned zero albums.
@@ -33,6 +36,7 @@ class AlbumSelectionViewModel
 constructor(
     private val immichRepo: ImmichRepository,
     private val settingsRepo: SettingsRepository,
+    private val syncScheduler: SyncScheduler,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AlbumSelectionUiState())
     val uiState: StateFlow<AlbumSelectionUiState> = _uiState
@@ -71,7 +75,7 @@ constructor(
                         } else {
                             AlbumSelectionUiState(
                                 albums = albums,
-                                selectedIds = savedSelections,
+                                selectedIds = savedSelections.intersect(albums.map { it.id }),
                                 isLoading = false,
                             )
                         }
@@ -87,6 +91,7 @@ constructor(
     }
 
     fun toggleAlbum(id: String) {
+        if (_uiState.value.isSaving) return
         val current = _uiState.value.selectedIds
         _uiState.value =
             _uiState.value.copy(
@@ -98,9 +103,20 @@ constructor(
 
     fun thumbnailUrl(assetId: String?): String? = assetId?.let { immichRepo.thumbnailUrl(it) }
 
-    fun startSlideshow() {
+    fun saveSelection(onSaved: () -> Unit) {
+        val state = _uiState.value
+        if (state.isSaving || state.selectedIds.isEmpty()) return
+        _uiState.value = state.copy(isSaving = true)
         viewModelScope.launch {
-            settingsRepo.setSelectedAlbumIds(_uiState.value.selectedIds.toList())
+            try {
+                settingsRepo.setSelectedAlbumIds(state.selectedIds.toList())
+            } catch (error: IOException) {
+                _uiState.value = state.copy(error = error.message ?: "Failed to save albums")
+                return@launch
+            }
+            syncScheduler.schedulePeriodicSync()
+            _uiState.value = state
+            onSaved()
         }
     }
 }

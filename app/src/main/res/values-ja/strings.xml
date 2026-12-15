@@ -102,12 +102,6 @@
     <string name="hide">非表示</string>
     <string name="copy">コピー</string>
     <string name="api_key_copied">APIキーをクリップボードにコピーしました</string>
-    <string name="biometric_auth_title">認証</string>
-    <string name="biometric_auth_subtitle_key">APIキーを表示するには認証してください</string>
-    <string name="biometric_auth_subtitle_media">メディア選択を管理するには認証してください</string>
-    <string name="biometric_auth_subtitle_albums">アルバムを変更するには認証してください</string>
-    <string name="biometric_not_setup_title">画面ロックが必要です</string>
-    <string name="biometric_not_setup_message">この操作には画面ロック（指紋、顔、またはPIN）が必要です。この機能を使用するには、デバイスのセキュリティ設定で設定してください。</string>
 
     <!-- Settings UI -->
     <string name="settings">設定</string>
@@ -212,7 +206,7 @@
     <string name="tour_slideshow_playback_title">一時停止とミュート</string>
     <string name="tour_slideshow_playback_body">これらのコントロールでスライドショーを一時停止したり、ビデオの音声をミュートできます。</string>
     <string name="tour_slideshow_media_selection_title">メディアを選択</string>
-    <string name="tour_slideshow_media_selection_body">ここをタップして、スライドショーに表示するメディアを選択します。まず指紋または画面ロックで認証します。</string>
+    <string name="tour_slideshow_media_selection_body">ここをタップして、スライドショーに表示するメディアを選択します。</string>
         <string name="tour_slideshow_albums_title">アルバムに戻る</string>
     <string name="tour_slideshow_albums_body">別の写真を選びたいですか？ここをタップしてアルバム選択に戻ります。</string>
     <string name="tour_slideshow_update_title">更新インジケーター</string>

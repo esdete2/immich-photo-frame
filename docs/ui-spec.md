@@ -161,7 +161,7 @@ Fullscreen, immersive mode (status bar + nav bar hidden).
 5s inactivity → controls fade out
 ```
 
-- Previous/Next arrows on left/right edges.
+- Previous and next buttons sit 16 dp from the side edges. Each has an 88 dp touch target and a 72 dp white arrow on a translucent dark circle.
 - Pause/Play button at bottom center.
 - Album name top-left, Settings + Close top-right.
 - **Update status icon** (left of Settings): hidden when idle; spinner while
@@ -277,8 +277,7 @@ Accessible from album selection (gear icon) or slideshow controls (gear icon).
 ```
 
 - Organized into sections: Slideshow, Image, Media Cache, Photo Metadata, Weather, Night Mode, Clock, Albums, Connection, Permissions.
-- **Albums section**: "Change Albums" button is biometric-gated (fingerprint / face / device PIN).
-  Tapping it triggers authentication before navigating to the album picker.
+- **Albums section** opens the album picker directly through "Change Albums".
 - Changes saved immediately to DataStore (no save button needed).
 - "Test Connection" works same as setup screen.
 - **API Key Permissions card** (below Connection): shows ✓/✗/? for each of the 5
@@ -319,9 +318,8 @@ appears:
 - Editing server URL or API key does not auto-navigate; the change takes
   effect next time the app fetches data (or when user manually restarts
   the slideshow).
-- API key **Edit** empties the field for security (no pre-population);
-  **Reveal** and **Copy** buttons appear when the key is set and require
-  biometric / device-PIN authentication.
+- API keys are masked by default. **Edit** starts with an empty field.
+  Anyone using the frame can reveal or copy the key without a screen lock.
 - Changing selected albums navigates back to the album picker.
 - Auto-Update toggle is hidden when installed from Play Store
   (`getInstallSourceInfo() == "com.android.vending"`).

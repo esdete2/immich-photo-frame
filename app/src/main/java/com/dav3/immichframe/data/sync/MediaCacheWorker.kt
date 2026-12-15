@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import retrofit2.HttpException
 import timber.log.Timber
 import java.io.File
 
@@ -77,10 +78,7 @@ class MediaCacheWorker @AssistedInject constructor(
             ),
         )
 
-        // Track which albums no longer exist on the server. If all selected
-        // albums are gone, clear the selection so the user is sent back to
-        // album selection instead of silently running an empty slideshow.
-        val goneAlbums = mutableListOf<String>()
+        val goneAlbums = mutableSetOf<String>()
 
         for (albumId in albumIds) {
             mediaCacheRepository.updateSyncProgress(
@@ -109,10 +107,8 @@ class MediaCacheWorker @AssistedInject constructor(
             )
         }
 
-        // If every selected album is gone, clear the selection so NavViewModel
-        // routes the user back to album selection on next foreground.
-        if (goneAlbums.isNotEmpty() && goneAlbums.size == albumIds.size) {
-            settingsRepository.setSelectedAlbumIds(emptyList())
+        if (goneAlbums.isNotEmpty()) {
+            settingsRepository.removeSelectedAlbumIds(goneAlbums)
         }
 
         mediaCacheRepository.clearSyncProgress()
@@ -315,7 +311,4 @@ class MediaCacheWorker @AssistedInject constructor(
  * Returns true if the exception indicates the album no longer exists on the
  * server (HTTP 404), as opposed to a transient network/server error.
  */
-private fun isAlbumGone(throwable: Throwable): Boolean {
-    val msg = throwable.message.orEmpty()
-    return msg.contains("404") || msg.contains("Not Found", ignoreCase = true)
-}
+private fun isAlbumGone(throwable: Throwable): Boolean = throwable is HttpException && throwable.code() == 404

@@ -229,6 +229,13 @@ constructor(
         }
     }
 
+    override suspend fun removeSelectedAlbumIds(ids: Set<String>) {
+        // A sync started before an album switch may finish after the new selection is saved.
+        context.appDataStore.edit { prefs ->
+            prefs[Keys.SELECTED_ALBUMS] = prefs[Keys.SELECTED_ALBUMS].orEmpty() - ids
+        }
+    }
+
     override suspend fun setSelectedAlbumIds(ids: List<String>) {
         context.appDataStore.edit { it[Keys.SELECTED_ALBUMS] = ids.toSet() }
     }

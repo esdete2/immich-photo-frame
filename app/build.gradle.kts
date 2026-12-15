@@ -16,7 +16,7 @@ android {
         minSdk = 23
         targetSdk = 37
         versionCode = (System.currentTimeMillis() / 1000).toInt()
-        versionName = "0.6.4"
+        versionName = "0.6.6"
 
         // Git SHA for self-update version comparison (config-cache safe)
         buildConfigField(
@@ -193,9 +193,6 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
-
-    // Biometric authentication (fingerprint / face / device credential)
-    implementation(libs.androidx.biometric)
 
     // Custom Tabs (OAuth browser flow during setup)
     implementation(libs.androidx.browser)

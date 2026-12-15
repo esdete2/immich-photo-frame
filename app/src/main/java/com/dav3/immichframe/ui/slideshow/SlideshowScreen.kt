@@ -37,6 +37,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -119,9 +120,7 @@ fun SlideshowScreen(
     val updateDismissed by updateVm.updateDismissed.collectAsState()
     var showUpdateDialog by remember { mutableStateOf(false) }
 
-    val authTitle = stringResource(R.string.biometric_auth_title)
-    val authSubtitleMedia = stringResource(R.string.biometric_auth_subtitle_media)
-    val authSubtitleAlbums = stringResource(R.string.biometric_auth_subtitle_albums)
+    val context = LocalContext.current
 
     LaunchedEffect(Unit) { viewModel.load() }
     LaunchedEffect(network) {
@@ -332,7 +331,6 @@ fun SlideshowScreen(
     // We sample the top/bottom and left/right halves so the letterbox bars can
     // be painted as a gradient that matches the adjacent slice of the photo.
     var borderColors by remember { mutableStateOf<BorderColors?>(null) }
-    val context = LocalContext.current
     LaunchedEffect(state.currentIndex, s.adaptiveBackground, state.assets.size) {
         if (s.adaptiveBackground && state.assets.isNotEmpty()) {
             val asset = state.assets[state.currentIndex]
@@ -515,41 +513,11 @@ fun SlideshowScreen(
                         if (state.assets.isNotEmpty()) {
                             Text(stringResource(R.string.photos_count, state.currentIndex + 1, state.assets.size), color = Color.White)
                         }
-                        // Media selection — biometric-gated grid to pick which
-                        // photos are shown in the slideshow
-                        val biometric = com.dav3.immichframe.ui.components.rememberBiometricLauncher()
-                        var showBioNotSetup by remember { mutableStateOf(false) }
                         IconButton(
-                            onClick = {
-                                biometric.launch(
-                                    title = authTitle,
-                                    subtitle = authSubtitleMedia,
-                                    onNotSetup = { showBioNotSetup = true },
-                                    onSuccess = { onMediaSelection() },
-                                )
-                            },
+                            onClick = onMediaSelection,
                             modifier = Modifier.tourTarget("slideshow_media_selection", tourState),
                         ) {
                             Icon(Icons.Default.GridView, "Media selection", tint = Color.White)
-                        }
-                        if (showBioNotSetup) {
-                            AlertDialog(
-                                onDismissRequest = { showBioNotSetup = false },
-                                title = { Text(stringResource(R.string.biometric_not_setup_title)) },
-                                text = { Text(stringResource(R.string.biometric_not_setup_message)) },
-                                confirmButton = {
-                                    TextButton(onClick = {
-                                        showBioNotSetup = false
-                                        com.dav3.immichframe.domain.system.BiometricHelper
-                                            .openSecuritySettings(context)
-                                    }) { Text(stringResource(R.string.open_settings)) }
-                                },
-                                dismissButton = {
-                                    TextButton(onClick = { showBioNotSetup = false }) {
-                                        Text(stringResource(R.string.cancel))
-                                    }
-                                },
-                            )
                         }
                         Spacer(Modifier.weight(1f))
                         // Update status icon — shows checking/downloading/ready states.
@@ -577,14 +545,7 @@ fun SlideshowScreen(
                             }
                         }
                         IconButton(
-                            onClick = {
-                                biometric.launch(
-                                    title = authTitle,
-                                    subtitle = authSubtitleAlbums,
-                                    onNotSetup = { showBioNotSetup = true },
-                                    onSuccess = { onChangeAlbums() },
-                                )
-                            },
+                            onClick = onChangeAlbums,
                             modifier = Modifier.tourTarget("slideshow_albums", tourState),
                         ) {
                             Icon(Icons.Default.PhotoLibrary, "Albums", tint = Color.White)
@@ -598,28 +559,38 @@ fun SlideshowScreen(
                     }
                 }
 
-                // Left/right nav
+                val navigationButton = Modifier.size(88.dp)
+                val navigationIcon = Modifier.size(72.dp)
+                val navigationColors = IconButtonDefaults.iconButtonColors(
+                    containerColor = Color(0x80000000),
+                    contentColor = Color.White,
+                )
                 AnimatedVisibility(
                     visible = controlsVisible,
                     enter = fadeIn(),
                     exit = fadeOut(),
-                    modifier = Modifier.align(Alignment.CenterStart),
+                    modifier = Modifier.align(Alignment.CenterStart).padding(start = 16.dp),
                 ) {
-                    IconButton(onClick = { viewModel.previous() }) {
-                        Icon(Icons.AutoMirrored.Filled.NavigateBefore, "Previous", tint = Color.White, modifier = Modifier.size(48.dp))
+                    IconButton(
+                        onClick = viewModel::previous,
+                        modifier = navigationButton,
+                        colors = navigationColors,
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.NavigateBefore, "Previous", modifier = navigationIcon)
                     }
                 }
                 AnimatedVisibility(
                     visible = controlsVisible,
                     enter = fadeIn(),
                     exit = fadeOut(),
-                    modifier = Modifier.align(Alignment.CenterEnd),
+                    modifier = Modifier.align(Alignment.CenterEnd).padding(end = 16.dp),
                 ) {
                     IconButton(
-                        onClick = { viewModel.next() },
-                        modifier = Modifier.tourTarget("slideshow_next", tourState),
+                        onClick = viewModel::next,
+                        modifier = navigationButton.tourTarget("slideshow_next", tourState),
+                        colors = navigationColors,
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.NavigateNext, "Next", tint = Color.White, modifier = Modifier.size(48.dp))
+                        Icon(Icons.AutoMirrored.Filled.NavigateNext, "Next", modifier = navigationIcon)
                     }
                 }
 
