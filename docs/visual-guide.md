@@ -233,7 +233,7 @@ permissions granted):
 | Element | Description |
 |---|---|
 | **Server URL** | Editable inline. The Immich server address. |
-| **API Key** | Shown masked (`••••`). Tapping **Edit** empties the field (never pre-populated). When set, biometric-gated **Reveal** and **Copy** buttons appear. |
+| **API Key** | Shown masked (`••••`). Tapping **Edit** empties the field (never pre-populated). When set, **Reveal** and **Copy** buttons appear. |
 | **API Key Permissions** card | Lists all 5 required permissions with ✓ (granted), ✗ (denied), or ? (unknown). **Re-check** button re-probes all endpoints. Uses an error-colored background when a blocking permission is missing. |
 
 **Permission gating:**
@@ -254,7 +254,7 @@ permissions granted):
 
 ## 5. Media Selection
 
-Accessible from the slideshow top bar (grid icon). Biometric-gated.
+Accessible from the slideshow top bar (grid icon).
 
 | State | Screenshot | Notes |
 |---|---|---|

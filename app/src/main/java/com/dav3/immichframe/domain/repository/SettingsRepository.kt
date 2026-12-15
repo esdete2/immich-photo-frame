@@ -44,6 +44,8 @@ interface SettingsRepository {
 
     suspend fun setSelectedAlbumIds(ids: List<String>)
 
+    suspend fun removeSelectedAlbumIds(ids: Set<String>)
+
     suspend fun setSlideshowSettings(settings: SlideshowSettings)
 
     suspend fun setMediaSelectionToggledIds(ids: Set<String>)

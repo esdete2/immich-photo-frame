@@ -155,23 +155,20 @@ constructor(
                 // Cold start: no cache yet — fetch metadata from network for immediate display
                 val allAssets = mutableListOf<Asset>()
                 val errors = mutableSetOf<SlideshowError>()
-                var albumGone = false
+                val goneAlbums = mutableSetOf<String>()
                 for (id in albumIds) {
                     immichRepo.getAlbumAssets(id).fold(
                         onSuccess = { allAssets.addAll(it) },
                         onFailure = {
-                            // Immich returns 404 for a deleted album. Treat that
-                            // as permanent — we'll bounce back to album selection.
-                            if (it is HttpException && it.code() == 404) albumGone = true
+                            if (it is HttpException && it.code() == 404) goneAlbums.add(id)
                             Timber.w(it, "Could not load slideshow album")
                             errors.add(classifyAlbumLoadError(it))
                         },
                     )
                 }
 
-                if (albumGone) {
-                    // Album deleted on server — clear selection and signal UI
-                    settingsRepo.setSelectedAlbumIds(emptyList())
+                if (goneAlbums.isNotEmpty()) settingsRepo.removeSelectedAlbumIds(goneAlbums)
+                if (goneAlbums.size == albumIds.size) {
                     _uiState.value = SlideshowUiState(isLoading = false, albumGone = true)
                     return@launch
                 }
@@ -195,7 +192,7 @@ constructor(
 
                 // Populate cache in background (worker downloads files + writes DB)
                 if (ordered.isNotEmpty()) {
-                    syncScheduler.syncNow(albumIds)
+                    syncScheduler.syncNow(albumIds - goneAlbums)
                 }
             }
         }

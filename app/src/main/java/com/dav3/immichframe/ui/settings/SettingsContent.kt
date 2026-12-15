@@ -57,7 +57,7 @@ private const val PREVIEW_BG: Long = 0xFF000000
 
 /**
  * Pure rendering layer for the Settings screen body. Takes plain state +
- * lambdas — no ViewModel, no biometrics, no lifecycle. This makes it
+ * lambdas — no ViewModel or lifecycle. This makes it
  * previewable for screenshot generation.
  */
 @Composable

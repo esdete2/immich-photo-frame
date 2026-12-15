@@ -51,8 +51,8 @@ If the slideshow cannot reach the photo server and has no cached photos to show,
 - **Permission verification** — after setup, the app probes all 5 required endpoints to verify the key works; missing permissions are shown in Settings with per-feature impact (e.g., video playback locked off if `asset.download` is missing)
 - Scoped API key (5 permissions: album.read, asset.read, asset.view, asset.download, user.read)
 - API key stored encrypted on-device (AES-256, Android Keystore)
-- Biometric-protected API key reveal & copy (fingerprint / face / PIN)
-- Media selection grid — biometric-gated, tap to show/hide individual photos
+- Direct album and media selection without a device screen lock
+- The API key is masked by default. Anyone with access to the frame can reveal or copy it in Settings.
 
 ## Screenshots
 

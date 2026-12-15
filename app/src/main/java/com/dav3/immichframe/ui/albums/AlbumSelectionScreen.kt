@@ -57,10 +57,7 @@ fun AlbumSelectionScreen(
             thumbnailUrl = { assetId -> viewModel.thumbnailUrl(assetId) },
             onToggleAlbum = viewModel::toggleAlbum,
             onRetry = viewModel::retry,
-            onStartSlideshow = {
-                viewModel.startSlideshow()
-                onStartSlideshow()
-            },
+            onStartSlideshow = { viewModel.saveSelection(onStartSlideshow) },
             onSettings = onSettings,
             tourState = tourState,
         )
@@ -84,6 +81,7 @@ fun AlbumSelectionContent(
                 title = { Text(stringResource(R.string.select_albums)) },
                 actions = {
                     IconButton(
+                        enabled = !state.isSaving,
                         onClick = onSettings,
                         modifier = tourState?.let { Modifier.tourTarget("albums_settings_gear", it) }
                             ?: Modifier,
@@ -107,6 +105,7 @@ fun AlbumSelectionContent(
                     Spacer(Modifier.weight(1f))
                     Button(
                         onClick = onStartSlideshow,
+                        enabled = !state.isSaving,
                         modifier = Modifier.padding(end = 16.dp),
                     ) { Text(stringResource(R.string.start_slideshow)) }
                 }

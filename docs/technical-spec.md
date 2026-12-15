@@ -19,7 +19,6 @@
 | Media Cache DB | Room | 2.8.4 |
 | Background Sync | WorkManager | 2.9.1 |
 | Credential Storage | EncryptedSharedPreferences (Tink) | 1.1+ |
-| Biometric Auth | AndroidX Biometric | 1.1.0 |
 | OAuth Browser | AndroidX Browser (Custom Tabs) | 1.8.0 |
 | Screenshot Testing | Roborazzi + ComposablePreviewScanner | 1.70.0 / 0.9.1 |
 | Logging | Timber | 5.0.1 |
@@ -71,17 +70,16 @@ immich-android/
 │   │   │   │   ├── Models.kt            # Album, Asset, SlideshowSettings, SyncProgress
 │   │   │   │   └── RequiredPermission.kt # Permission registry + PermissionCheckResult
 │   │   │   ├── repository/      # Repository interfaces
-│   │   │   ├── system/          # AutostartPermissions.kt, LauncherHelper.kt, BiometricHelper.kt, LocationHelper.kt
+│   │   │   ├── system/          # AutostartPermissions.kt, LauncherHelper.kt, LocationHelper.kt
 │   │   │   └── sync/            # MediaCacheWorker, SyncScheduler
 │   │   ├── di/                  # Hilt modules
 │   │   ├── ui/
 │   │   │   ├── setup/           # Setup screen (domain validation → key generation/manual/OAuth)
 │   │   │   ├── albums/          # Album picker
 │   │   │   ├── slideshow/       # Slideshow player (images, video, clock)
-│   │   │   ├── media/           # Media selection grid (biometric-gated)
+│   │   │   ├── media/           # Media selection grid
 │   │   │   ├── settings/        # Settings screen
 │   │   │   │   └── update/          # Update ViewModel (dialog is in slideshow)
-│   │   │   ├── components/      # Reusable composables (BiometricLauncher)
 │   │   │   ├── onboarding/      # Coachmark tour system (TourStep, TourState, CoachmarkOverlay)
 │   │   │   ├── nav/             # Navigation graph
 │   │   │   └── theme/           # Material 3 theme
@@ -277,7 +275,7 @@ Setup → Albums → Slideshow
 - `Setup` is the start destination when no credentials are stored.
 - Once credentials + album selection exist, start destination is `Slideshow`.
 - `Settings` is accessible from `Slideshow` and `Albums`.
-- `MediaSelection` is accessible from `Slideshow` (biometric-gated).
+- `MediaSelection` is accessible from `Slideshow`.
 
 ## State Persistence
 
@@ -445,7 +443,7 @@ Each screen follows the same pattern to enable JVM previews:
    `SlideshowContent`, `SettingsContent`) that takes plain `UiState` +
    lambdas + an optional `TourState?` — no ViewModel, no Hilt, no lifecycle.
 2. Production `*Screen` wraps the content in `TourHost` and wires up
-   ViewModels, biometric launchers, system intents, lifecycle effects.
+   ViewModels, system intents, lifecycle effects.
 3. `@Preview` functions construct fake `UiState` with bundled demo data
    (Picsum photos in `assets/demo/`) and call the `*Content` composable.
 4. Image URLs use `file:///android_asset/demo/photo_N.jpg` format so

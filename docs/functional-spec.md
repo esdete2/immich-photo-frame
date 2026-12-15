@@ -59,10 +59,10 @@ If the slideshow cannot reach the photo server and has no cached photos to show,
    - Album thumbnail (first asset preview)
    - Album name
    - Asset count
-3. User taps one or more albums (multi-select).
+3. Only albums present in the server response are preselected. User taps one or more albums (multi-select).
 4. User taps "Start Slideshow".
-5. Selected album IDs persisted to DataStore.
-6. Slideshow begins.
+5. The app saves the selected album IDs to DataStore and disables the start button while saving.
+6. The slideshow loads the new selection after the save succeeds. Periodic sync follows the new selection. A delayed 404 from an earlier sync only removes the missing album.
 
 **Empty states:**
 - **Server reachable but zero albums**: shows a "No albums available"
@@ -128,15 +128,14 @@ If the slideshow cannot reach the photo server and has no cached photos to show,
 ### F4: In-Slideshow Controls
 
 Tap the screen to reveal controls:
-- Previous / Next arrows
+- Large previous and next buttons on the left and right edges
 - Pause / Play
 - Photo count (current position / total)
-- **Media Selection** (grid icon, next to the photo count) — biometric-gated;
-  opens a grid of all album media where the user can tap thumbnails to
+- **Media Selection** (grid icon, next to the photo count) opens a grid of all album media where the user can tap thumbnails to
   show/hide them from the slideshow (see F8)
 - Update status icon (checking / downloading / ready)
 - Launcher switch (apps icon, when Launcher Mode is active)
-- Albums (photo library icon) — biometric-gated; returns to album selection
+- Albums (photo library icon) returns to album selection
 - Settings (gear icon)
 
 Controls auto-hide after 5 seconds of no interaction.
@@ -321,13 +320,9 @@ Options:
   - **Snap to Grid** — align clock to grid on release (default on)
 - **Connection** section:
   - **Server URL** — editable inline
-  - **API Key** — editable inline. For security, tapping **Edit** empties
-    the field (the key is never pre-populated); the user must re-type it.
-    When the key is set, two biometric-gated buttons appear:
-    **Reveal** (shows the key in monospace; tap again to hide) and
-    **Copy** (copies to clipboard, then auto-hides). Both require
-    fingerprint / face / device-PIN authentication. If no screen lock
-    is set up, a dialog prompts the user to create one.
+  - **API Key** is masked by default. **Edit** opens an empty field.
+    **Reveal** toggles visibility and **Copy** puts the key on the clipboard
+    and hides it on screen. Anyone using the frame can use these controls.
   - Test Connection button
   - **API Key Permissions** card (shown when a key is set):
     - Lists all 5 required permissions with ✓ (granted), ✗ (denied),
@@ -340,8 +335,7 @@ Options:
   - When `asset.download` is denied, the **Skip Videos** toggle is locked
     ON (can't be turned off) with subtitle "Locked — API key lacks
     'asset.download' permission". The media cache also skips downloading.
-- **Albums** — change album selection (returns to album picker). Requires
-  biometric / device-credential authentication to open.
+- **Albums** opens the album picker directly.
 - **Reset All Settings** — clears all settings, credentials, album selection,
   and cached data, returns to setup screen. Tour completion is **preserved**
   (use "Reset All Tours" to clear tour progress).
@@ -353,30 +347,26 @@ Options:
 ### F8: Media Selection
 
 Accessible from the slideshow top bar (grid icon, next to the photo count).
-Requires biometric / device-credential authentication to open.
 
 1. User taps the grid icon in the slideshow controls.
-2. Biometric prompt appears (fingerprint / face / device PIN). If the user
-   cancels, nothing happens. If no screen lock is set up, a dialog directs
-   them to security settings.
-3. On success, a grid of all album assets loads (cache-first, thumbnails via
+2. A grid of all album assets loads directly (cache-first, thumbnails via
    Coil). Each thumbnail shows:
    - A checkmark badge (white = shown, dimmed = hidden)
    - A video badge for video assets
    - A dim overlay on hidden assets
-4. Tapping a thumbnail toggles its shown/hidden state. Changes persist
+3. Tapping a thumbnail toggles its shown/hidden state. Changes persist
    immediately to DataStore and take effect the next time the slideshow
    loads.
-5. A **"Show new photos by default"** switch at the top controls the mode:
+4. A **"Show new photos by default"** switch at the top controls the mode:
    - **ON** (default): all media starts shown; tapping hides individual items.
      New photos added to the album later appear automatically.
    - **OFF**: all media starts hidden; tapping shows individual items. New
      photos added later are hidden until manually shown.
    Flipping the switch preserves the current visible selection — it only
    changes the default for future new media.
-6. **Show All** / **Hide All** buttons provide bulk selection.
-7. A counter shows "X of Y shown" in the top bar.
-8. Back arrow returns to the slideshow.
+5. **Show All** / **Hide All** buttons provide bulk selection.
+6. A counter shows "X of Y shown" in the top bar.
+7. Back arrow returns to the slideshow.
 
 Automatic update checks wait for Android to validate internet access. A temporary connection failure during the release lookup triggers one retry. Manual checks report failures in Settings.
 
@@ -437,11 +427,10 @@ a user lands on a screen — only steps not yet completed are shown.
 | Settings (4) | `settings_overview` (centered), `settings_system`, `settings_cache`, `settings_connection` |
 
 - **`slideshow_media_selection`**: highlights the grid icon next to the photo
-  count. The tooltip explains that this opens the biometric-gated media
+  count. The tooltip explains that this opens the media
   selection grid where the user can choose which photos and videos appear.
 
 - **`slideshow_albums`**: highlights the back-to-album-selection button.
-  This button is biometric-gated.
 - **`slideshow_update`**: highlights the update status icon. Since this icon
   normally only appears when an update is available, the tour force-shows a
   dimmed placeholder icon so the coachmark always has a visible target on the

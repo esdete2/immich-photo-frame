@@ -102,12 +102,6 @@
     <string name="hide">Verbergen</string>
     <string name="copy">Kopiëren</string>
     <string name="api_key_copied">API-sleutel gekopieerd naar klembord</string>
-    <string name="biometric_auth_title">Verifiëren</string>
-    <string name="biometric_auth_subtitle_key">Verifieer om uw API-sleutel te bekijken</string>
-    <string name="biometric_auth_subtitle_media">Verifieer om mediaselectie te beheren</string>
-    <string name="biometric_auth_subtitle_albums">Verifieer om albums te wijzigen</string>
-    <string name="biometric_not_setup_title">Schermvergrendeling vereist</string>
-    <string name="biometric_not_setup_message">Deze actie vereist een schermvergrendeling (vingerafdruk, gezicht of PIN). Stel er een in de beveiligingsinstellingen van uw apparaat om deze functie te gebruiken.</string>
 
     <!-- Settings UI -->
     <string name="settings">Instellingen</string>
@@ -212,7 +206,7 @@
     <string name="tour_slideshow_playback_title">Pauze en dempen</string>
     <string name="tour_slideshow_playback_body">Pauzeer de diavoorstelling of demp video-audio met deze bediening.</string>
     <string name="tour_slideshow_media_selection_title">Kies je media</string>
-    <string name="tour_slideshow_media_selection_body">"Tik hier om te kiezen welke media in de diavoorstelling verschijnen. Je bevestigt eerst met vingerafdruk of schermvergrendeling."</string>
+    <string name="tour_slideshow_media_selection_body">"Tik hier om te kiezen welke media in de diavoorstelling verschijnen."</string>
         <string name="tour_slideshow_albums_title">Terug naar Albums</string>
     <string name="tour_slideshow_albums_body">Andere foto\'s kiezen? Tik hier om terug te gaan naar albumselectie.</string>
     <string name="tour_slideshow_update_title">Update-indicator</string>
